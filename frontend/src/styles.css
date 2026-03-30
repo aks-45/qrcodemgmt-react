@@ -689,23 +689,6 @@ select:focus {
   animation: modal-in 0.2s ease;
 }
 
-.camera-modal {
-  width: min(520px, 94vw);
-}
-
-.camera-region {
-  margin-top: 12px;
-  border-radius: 14px;
-  overflow: hidden;
-  background: #0d172a;
-  min-height: 280px;
-}
-
-.camera-region video {
-  width: 100%;
-  display: block;
-}
-
 .modal-card h4 {
   margin: 0;
 }
@@ -1203,14 +1186,6 @@ select:focus {
   .modal-card {
     width: min(95vw, 460px);
     padding: 14px;
-  }
-
-  .camera-modal {
-    width: min(95vw, 520px);
-  }
-
-  .camera-region {
-    min-height: 230px;
   }
 
   .iphone-popup {

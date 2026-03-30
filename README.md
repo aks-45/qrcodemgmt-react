@@ -1,35 +1,78 @@
-# Parul Industries QR Management System
+# Parul Industries QR Platform
 
-Full-stack medicinal company admin system for QR code generation and record management.
+A production-ready QR operations platform for medicinal product tracking.
 
-## Stack
+This project helps teams generate batch-based QR codes, validate records, monitor activity, and quickly retrieve medicine details through scanner workflows, all from a polished admin experience.
 
-- Frontend: React + Vite
-- Backend: Node.js + Express
+## Why This Project
+
+Medicinal operations need fast traceability, strict batch control, and reliable record access. This platform provides:
+
+- High-confidence batch uniqueness enforcement
+- QR-driven lookup workflows for desktop and mobile
+- Analytics-first dashboard for operational visibility
+- Searchable, filterable, exportable records for reporting
+
+## Product Highlights
+
+- Secure admin authentication with protected routes
+- Premium SaaS-style dashboard and UI components
+- QR generation from exact batch number input
+- Duplicate batch rejection at validation and database levels
+- Scanner view with direct lookup flow
+- Record management with search, date filters, sorting, pagination
+- CSV export for all or filtered records
+- Toast feedback, skeleton loading states, responsive layouts
+
+## Tech Stack
+
+- Frontend: React, Vite, Recharts
+- Backend: Node.js, Express
 - Database: PostgreSQL
+- QR tooling: qrcode
 
-## Features
+## Architecture
 
-- Create QR codes using exact batch number
-- Strict duplicate batch prevention
-- Store medicine name, batch number, QR image data, and timestamp
-- View records in admin table with:
-  - global search
-  - date range filter
-  - sorting
-  - pagination
-  - delete action with confirmation
-- Export records to CSV (all or filtered)
+- Frontend app: [frontend](frontend)
+- Backend API: [backend](backend)
+- Database schema: [database/schema.sql](database/schema.sql)
+- Local DB bootstrap script: [scripts/start-db.ps1](scripts/start-db.ps1)
 
-## Project Structure
+## Core Modules
 
-- `frontend/` React admin dashboard
-- `backend/` Express API and business logic
-- `database/schema.sql` PostgreSQL schema
+### 1. Authentication
 
-## Setup
+- Admin login with validation and loading feedback
+- Protected app routes for authenticated users only
 
-1. Install dependencies:
+### 2. Dashboard
+
+- Summary cards for total QR codes, medicines, batches, recent records
+- Activity feed for latest created records
+- Visual analytics charts for trend and distribution
+
+### 3. Create QR
+
+- Input medicine name and batch number
+- Generates QR based on batch value only
+- Saves complete record with timestamp
+- iPhone-style success popup with download and copy actions
+
+### 4. View Records
+
+- Modern table with sticky headers and responsive mobile mode
+- Search, date filtering, sorting, pagination
+- Delete with confirmation modal
+- CSV export support
+
+### 5. Scanner View
+
+- Direct lookup by scanned/typed batch number
+- Auto-fetches and displays matching medicine details
+
+## Quick Start
+
+### 1. Install dependencies
 
 ```powershell
 cd backend
@@ -40,51 +83,80 @@ cd ..
 npm install
 ```
 
-2. Create PostgreSQL database (if not exists):
+### 2. Run the full system (recommended)
+
+From project root:
 
 ```powershell
-createdb -U postgres parul_industries
+npm run dev
 ```
 
-3. Initialize schema:
+This command starts:
+
+- Local PostgreSQL instance on port 5433 (with recovery fallback)
+- Backend API on port 4000
+- Frontend app on port 5173 (or next available port)
+
+### 3. Initialize schema (first run only)
 
 ```powershell
 cd backend
 npm run db:init
 ```
 
-4. Run everything with one command (recommended):
-
-```powershell
-cd ..
-npm run dev
-```
-
-This command will:
-
-- start local PostgreSQL on port 5433 (if not already running)
-- start backend in watch mode
-- start frontend dev server
-
-5. Run services separately (optional):
-
-```powershell
-cd backend
-npm run dev
-
-cd ../frontend
-npm run dev
-```
-
-6. Open:
+## Access URLs
 
 - Frontend: http://localhost:5173
 - Backend health: http://localhost:4000/api/health
 
-## API Endpoints
+## Default Admin Credentials
 
-- `POST /api/records` Create QR record
-- `GET /api/records` List records (search/filter/sort/paginate)
-- `GET /api/records/:id` Fetch single record
-- `DELETE /api/records/:id` Delete record
-- `GET /api/records/export/csv` Export CSV
+- Username: admin
+- Password: admin123
+
+For production deployment, replace all default credentials and secrets in environment variables.
+
+## API Overview
+
+- POST /api/auth/login
+- GET /api/auth/me
+- GET /api/dashboard/overview
+- POST /api/records
+- GET /api/records
+- GET /api/records/:id
+- GET /api/records/batch/:batchNumber
+- DELETE /api/records/:id
+- GET /api/records/export/csv
+
+## Scripts
+
+### Root
+
+- npm run dev: start backend and frontend together
+- npm run start:db: start local PostgreSQL helper
+
+### Backend
+
+- npm run dev: ensure DB and run nodemon
+- npm run db:init: apply schema
+
+### Frontend
+
+- npm run dev: run Vite dev server
+- npm run dev:https: run Vite in HTTPS mode
+- npm run build: production build
+
+## Production Notes
+
+- Replace hardcoded development credentials and JWT secret
+- Use managed PostgreSQL with backups and monitoring
+- Configure HTTPS and secure cookie/token handling
+- Enable observability (logs, metrics, uptime checks)
+
+## Contributing
+
+Contributions are welcome. For major features, open an issue first with the proposed scope and expected behavior.
+
+## License
+
+Use according to your organization requirements. Add a license file before public distribution.

@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Camera, SearchCheck } from "lucide-react";
-import BarcodeScanner from "react-qr-barcode-scanner";
+import { SearchCheck } from "lucide-react";
 import { useAuth } from "../contexts/AuthContext";
 import { useToast } from "../contexts/ToastContext";
 import { apiRequest } from "../utils/api";
@@ -10,12 +9,9 @@ export default function ScannerViewPage() {
   const { showToast } = useToast();
   const [batchNumber, setBatchNumber] = useState("");
   const [loading, setLoading] = useState(false);
-  const [cameraOpen, setCameraOpen] = useState(false);
-  const [cameraError, setCameraError] = useState("");
   const [error, setError] = useState("");
   const [record, setRecord] = useState(null);
   const inputRef = useRef(null);
-  const scannedRef = useRef(false);
 
   useEffect(() => {
     inputRef.current?.focus();
@@ -60,58 +56,6 @@ export default function ScannerViewPage() {
     await fetchByBatch(batchNumber);
   }
 
-  async function startCamera() {
-    setError("");
-    setCameraError("");
-    scannedRef.current = false;
-
-    const isLocalhost = ["localhost", "127.0.0.1", "::1"].includes(window.location.hostname);
-    const secureForCamera = window.isSecureContext || isLocalhost;
-
-    if (!secureForCamera) {
-      const detail = "Camera requires HTTPS (or localhost) in this browser.";
-      setError(detail);
-      showToast(detail, "error");
-      return;
-    }
-
-    if (!navigator.mediaDevices?.getUserMedia) {
-      const detail = "Camera API is not available on this browser/device.";
-      setError(detail);
-      showToast(detail, "error");
-      return;
-    }
-
-    setCameraOpen(true);
-  }
-
-  async function closeCamera() {
-    scannedRef.current = false;
-    setCameraOpen(false);
-  }
-
-  async function handleCameraUpdate(scanError, scanResult) {
-    if (scanError && !cameraError) {
-      const message = String(scanError?.message || "");
-      if (message && !/No MultiFormat Readers|NotFoundException/i.test(message)) {
-        setCameraError("Camera is active. Keep the QR centered and steady.");
-      }
-    }
-
-    const scannedText = scanResult?.text;
-    if (!scannedText || scannedRef.current) return;
-
-    scannedRef.current = true;
-    setBatchNumber(scannedText.trim());
-    setCameraOpen(false);
-    showToast("QR scanned from camera.", "success");
-    await fetchByBatch(scannedText);
-  }
-
-  function handleCameraInitError() {
-    setCameraError("Unable to initialize camera. Check permissions and browser settings.");
-  }
-
   return (
     <div className="scanner-shell page-enter">
       <header className="scanner-header">
@@ -140,14 +84,6 @@ export default function ScannerViewPage() {
             <span>{loading ? "Fetching..." : "View Details"}</span>
           </button>
         </form>
-
-        <div className="scanner-action-row">
-          <button type="button" className="secondary-button camera-launch-button" onClick={startCamera}>
-            <Camera size={16} />
-            <span>Scan With Camera</span>
-          </button>
-        </div>
-        <p className="scanner-hint">Camera works on localhost or HTTPS origin with camera permission enabled.</p>
 
         {error ? <p className="field-error">{error}</p> : null}
 
@@ -179,34 +115,6 @@ export default function ScannerViewPage() {
           </div>
         ) : null}
       </section>
-
-      {cameraOpen ? (
-        <div className="modal-overlay">
-          <div className="modal-card camera-modal">
-            <h4>Camera QR Scan</h4>
-            <p>Point your camera at the QR code. It will auto-scan and fetch details.</p>
-
-            <div className="camera-region">
-              <BarcodeScanner
-                width={480}
-                height={320}
-                facingMode="environment"
-                delay={350}
-                onUpdate={handleCameraUpdate}
-                onError={handleCameraInitError}
-              />
-            </div>
-
-            {cameraError ? <p className="field-error">{cameraError}</p> : null}
-
-            <div className="modal-actions">
-              <button type="button" className="ghost-button" onClick={closeCamera}>
-                Close Camera
-              </button>
-            </div>
-          </div>
-        </div>
-      ) : null}
     </div>
   );
 }
