@@ -1,0 +1,12 @@
+node_modules/
+backend/node_modules/
+frontend/node_modules/
+/.postgres-data/
+/.postgres-log.txt
+/.pg-superuser-pw.txt
+/.bootstrap-db.sql
+.env
+backend/.env
+frontend/.env
+dist/
+.DS_Store
